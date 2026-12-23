@@ -1,190 +1,102 @@
+
 #include <iostream>
 #include <string>
+#include <windows.h>
 
 using namespace std;
 
-// ==================== CLASS POINT ====================
+// КЛАСС POINT
 
 class Point {
 private:
-    double x;
-    double y;
+    double x, y;
 
 public:
-    // Конструктор без параметров
     Point() : x(0), y(0) {
-        cout << "[Point] Constructor without parameters\n";
+        cout << "[Point] Конструктор\n";
     }
 
-    // Конструктор с параметрами
     Point(double x, double y) : x(x), y(y) {
-        cout << "[Point] Parameterized constructor\n";
+        cout << "[Point] Конструктор с параметрами\n";
     }
 
-    // Конструктор копирования
     Point(const Point& other) : x(other.x), y(other.y) {
-        cout << "[Point] Copy constructor\n";
+        cout << "[Point] Копирование\n";
     }
 
-    // Деструктор
     ~Point() {
-        cout << "[Point] Destructor\n";
+        cout << "[Point] Деструктор\n";
     }
 
-    // Изменение координат
-    void setCoordinates(double newX, double newY) {
-        x = newX;
-        y = newY;
-    }
-
-    // Перемещение точки на заданное смещение
     void move(double dx, double dy) {
         x += dx;
         y += dy;
     }
 
-    // Вывод координат
     void print() const {
-        cout << "(" << x << ", " << y << ")";
+        cout << "(" << x << "; " << y << ")\n";
     }
 };
 
-// ==================== CLASS FIGURE ====================
+// ЭТАП 2. КЛАСС FIGURE
 
 class Figure {
 private:
-    // Композиция через указатель
     Point* marker;
 
-protected:
-    // Защищённое поле
-    double scale;
-
 public:
-    // Открытые поля
     string name;
     Point center;
 
-    // Конструктор без параметров
-    Figure()
-        : marker(new Point()),
-        scale(1),
-        name("Figure"),
-        center() {
-        cout << "[Figure] Constructor without parameters\n";
+    Figure() : marker(new Point(1, 1)),
+               name("Безымянная фигура"), center() {
+        cout << "[Figure] Конструктор\n";
     }
 
-    // Конструктор с параметрами
     Figure(string name, double x, double y)
         : marker(new Point(x + 1, y + 1)),
-        scale(1),
-        name(name),
-        center(x, y) {
-        cout << "[Figure] Parameterized constructor\n";
+          name(name), center(x, y) {
+        cout << "[Figure] Конструктор с параметрами\n";
     }
 
-    // Конструктор копирования
-    Figure(const Figure& other)
-        : marker(new Point(*other.marker)),
-        scale(other.scale),
-        name(other.name),
-        center(other.center) {
-        cout << "[Figure] Copy constructor\n";
-    }
-
-    // Виртуальный деструктор
-    virtual ~Figure() {
-        cout << "[Figure] Destructor: " << name << "\n";
-        cout << "[Figure] Deleting dynamic Point\n";
-
+    ~Figure() {
+        cout << "[Figure] Деструктор\n";
         delete marker;
-        marker = nullptr;
     }
 
-    // Оператор присваивания
-    Figure& operator=(const Figure& other) {
-        cout << "[Figure] Assignment operator\n";
-
-        if (this != &other) {
-            name = other.name;
-            scale = other.scale;
-            center = other.center;
-
-            delete marker;
-            marker = new Point(*other.marker);
-        }
-
-        return *this;
-    }
-
-    // Вывод информации о фигуре
     void show() const {
-        cout << "Figure: " << name << "\n";
-
-        cout << "Center: ";
+        cout << "Фигура: " << name << endl;
+        cout << "Центр: ";
         center.print();
 
-        cout << "\nDynamic marker: ";
+        cout << "Маркер: ";
         marker->print();
-
-        cout << "\nScale: " << scale << "\n";
     }
 
-    // Перемещение центра фигуры
     void move(double dx, double dy) {
         center.move(dx, dy);
-
-        cout << "[Figure] Move method called\n";
-    }
-
-    // Изменение масштаба
-    void setScale(double newScale) {
-        scale = newScale;
-
-        cout << "[Figure] Scale changed\n";
+        marker->move(dx, dy);
     }
 };
 
-// ==================== MAIN ====================
-
 int main() {
+    SetConsoleCP(1251);
+    SetConsoleOutputCP(1251);
 
-    cout << "\n========== 1. POINT CONSTRUCTORS ==========\n";
-
-    // Конструктор без параметров
-    Point p1;
-
-    // Конструктор с параметрами
-    Point p2(5, 10);
-
-    // Конструктор копирования
-    Point p3(p2);
-
-    p1.print();
-    cout << "\n";
-
-    p2.print();
-    cout << "\n";
-
-    p3.print();
-    cout << "\n";
-
-
-    cout << "\n========== 2. FIGURE CONSTRUCTORS ==========\n";
+    cout << "========== ЭТАП 2 ==========\n";
 
     Figure f1;
-    Figure f2("Square", 5, 5);
-    Figure f3(f2);
+    Figure f2("Треугольник", 10, 20);
 
-    cout << "\nFirst figure:\n";
+    cout << "\nПервая фигура:\n";
     f1.show();
 
-    cout << "\nSecond figure:\n";
+    cout << "\nВторая фигура:\n";
     f2.show();
 
-    cout << "\nCopied figure:\n";
-    f3.show();
-
+    cout << "\nПеремещение второй фигуры:\n";
+    f2.move(5, 5);
+    f2.show();
 
     return 0;
 }
